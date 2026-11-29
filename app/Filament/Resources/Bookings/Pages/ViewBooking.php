@@ -55,7 +55,12 @@ class ViewBooking extends ViewRecord
                     $this->isUsd($data['currency']) ? Currency::USD : Currency::MXN,
                     $data['method'] instanceof PaymentMethod ? $data['method'] : PaymentMethod::from($data['method']),
                     filled($data['usd_rate'] ?? null) ? (float) $data['usd_rate'] : null,
-                ), success: 'Pago registrado')),
+                ), success: 'Pago registrado'))
+                ->after(function () {
+                    // Recarga pagos y saldo del panel "Cobro" y avisa a la tabla de pagos.
+                    $this->record->refresh();
+                    $this->dispatch('payment-recorded');
+                }),
             Action::make('cancel')->label('Cancelar')->color('danger')->icon(Heroicon::OutlinedXCircle)
                 ->visible(fn () => in_array($booking->status, BookingStatus::occupyingSeats(), true))
                 ->requiresConfirmation()

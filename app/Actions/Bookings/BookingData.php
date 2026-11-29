@@ -28,6 +28,7 @@ final readonly class BookingData
         public ?string $pickupLocationId = null,
         public ?string $notes = null,
         public ?string $idempotencyKey = null,
+        public ?string $customerId = null, // cliente existente; sus datos se actualizan con los de $customer
     ) {}
 
     public function pax(): int

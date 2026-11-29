@@ -22,7 +22,7 @@ class MaintenanceOrderForm
                 Select::make('asset_id')->label('Embarcación o vehículo')->required()->searchable()
                     ->options(fn () => Asset::query()->orderBy('kind')->orderBy('name')->get()
                         ->groupBy(fn (Asset $a) => $a->kind->getLabel())
-                        ->map(fn ($group) => $group->pluck('name', 'id'))->all())
+                        ->map(fn ($group) => $group->pluck('name', 'id')->all())->all())
                     ->disabledOn('edit'),
                 Select::make('type')->label('Tipo')->options(MaintenanceType::class)->required()->disabledOn('edit'),
                 TextInput::make('title')->label('Trabajo')->required()->maxLength(150),

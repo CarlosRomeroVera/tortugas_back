@@ -6,12 +6,17 @@ use App\Models\Payment;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Livewire\Attributes\On;
 
 class PaymentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'payments';
 
     protected static ?string $title = 'Pagos';
+
+    /** Re-renderiza la tabla cuando la página registra un pago. */
+    #[On('payment-recorded')]
+    public function refreshPayments(): void {}
 
     public function isReadOnly(): bool
     {

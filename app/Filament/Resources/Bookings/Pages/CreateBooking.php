@@ -8,6 +8,7 @@ use App\Enums\SalesChannel;
 use App\Filament\Resources\Bookings\BookingResource;
 use App\Filament\Resources\Bookings\Schemas\BookingForm;
 use App\Filament\Support\Domain;
+use App\Models\Customer;
 use App\Models\Departure;
 use App\Models\Service;
 use App\Services\Availability;
@@ -92,6 +93,25 @@ class CreateBooking extends CreateRecord
                     }),
             ]),
             Step::make('Cliente')->columns(2)->schema([
+                Select::make('customer_id')->label('Buscar cliente existente')->columnSpanFull()
+                    ->placeholder('Escribe nombre, correo o teléfono')
+                    ->helperText('Si no aparece, deja esto vacío y captura sus datos: se crea un cliente nuevo.')
+                    ->searchable()->live()
+                    ->getSearchResultsUsing(fn (string $search) => Customer::query()
+                        ->where(fn ($q) => $q->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%"))
+                        ->orderBy('name')->limit(10)->get()
+                        ->mapWithKeys(fn (Customer $c) => [$c->id => self::customerLabel($c)])->all())
+                    ->getOptionLabelUsing(fn ($value) => ($c = Customer::find($value)) ? self::customerLabel($c) : null)
+                    ->afterStateUpdated(function (?string $state, Set $set) {
+                        if ($customer = Customer::find($state)) {
+                            $set('customer_name', $customer->name);
+                            $set('customer_email', $customer->email);
+                            $set('customer_phone', $customer->phone);
+                            $set('customer_country', $customer->country);
+                        }
+                    }),
                 TextInput::make('customer_name')->label('Nombre')->required()->maxLength(150),
                 TextInput::make('customer_email')->label('Correo')->email()->maxLength(150)
                     ->helperText('Si ya existe un cliente con este correo, se reutiliza.'),
@@ -100,6 +120,11 @@ class CreateBooking extends CreateRecord
             ]),
             Step::make('Detalles')->columns(2)->schema(BookingForm::detailFields()),
         ];
+    }
+
+    private static function customerLabel(Customer $customer): string
+    {
+        return collect([$customer->name, $customer->email, $customer->phone])->filter()->join(' · ');
     }
 
     /** @return array{options: array<string,string>, descriptions: array<string,string>, disabled: list<string>} */
@@ -157,6 +182,7 @@ class CreateBooking extends CreateRecord
             pickupLocationId: $data['pickup_location_id'] ?? null,
             notes: $data['notes'] ?? null,
             idempotencyKey: 'panel-'.$this->idempotencyKey,
+            customerId: $data['customer_id'] ?? null,
         )));
     }
 

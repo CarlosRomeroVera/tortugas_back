@@ -70,7 +70,7 @@ final class CreateBooking
         return Booking::create([
             'code' => Codes::make('R'),
             'departure_id' => $departure->getKey(),
-            'customer_id' => $this->resolveCustomer($data->customer)->getKey(),
+            'customer_id' => $this->resolveCustomer($data->customer, $data->customerId)->getKey(),
             'channel' => $data->channel,
             'agency_reference' => $data->agencyReference,
             'adults' => $data->adults,
@@ -125,8 +125,14 @@ final class CreateBooking
         throw AssetUnavailable::noneFree();
     }
 
-    private function resolveCustomer(array $customer): Customer
+    private function resolveCustomer(array $customer, ?string $customerId = null): Customer
     {
+        if ($customerId && $existing = Customer::find($customerId)) {
+            $existing->update(array_filter($customer, fn ($value) => filled($value)));
+
+            return $existing;
+        }
+
         $email = $customer['email'] ?? null;
 
         return $email

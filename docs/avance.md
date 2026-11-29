@@ -3,7 +3,7 @@
 Documento vivo: estado por fase, perfiles y permisos, y una bitácora que se llena cada día que hay avance.
 Plan de referencia: propuesta "Tortugas Ops en Laravel + Filament" (sección *05 · Plan*).
 
-**Última actualización:** 2026-11-23 · rama `fase-1` · 87 pruebas pasando
+**Última actualización:** 2026-11-29 · rama `main` · 90 pruebas pasando
 
 ---
 
@@ -106,6 +106,14 @@ Contraseña de los usuarios de prueba: `password`.
 ## 4. Bitácora
 
 Una entrada por día con avance, la más reciente arriba. Formato: qué se hizo, decisiones tomadas y qué sigue.
+
+### 2026-11-29
+- Reservas: al registrar un pago ahora se refrescan el panel "Cobro" y la tabla de pagos sin recargar la página.
+- Mantenimiento: el select "Embarcación o vehículo" mostraba `[object Object]`; los grupos ahora se arman como arreglos.
+- Nueva reserva: buscador de clientes existentes (nombre, correo o teléfono) en el paso "Cliente". Al elegir uno se llenan sus datos; si se editan, se actualiza el cliente. Si no se elige, se crea uno nuevo como antes.
+- Dudas aclaradas: "crucero" son pasajeros de barcos de crucero con hora de *all aboard* (el ferry de Playa es solo un tipo de ubicación). Una reserva pasa a Confirmada con el primer pago, de cualquier monto.
+- Pendiente de decidir: confirmar reservas de agencia sin pago registrado, y alerta de margen para el último ferry.
+- 90 pruebas del backend pasando.
 
 ### 2026-11-23
 - Guía de pruebas paso a paso para preparar la demo al cliente: [Guía de pruebas — Web y App Tortugas](https://claude.ai/artifact/LJZYARKoziKCbg2MrqqFkH). Cubre preparación del entorno, panel web por módulo (W1–W7), app móvil (A0–A8), 16 variantes y casos límite, guion de 30 min y checklist del día.
