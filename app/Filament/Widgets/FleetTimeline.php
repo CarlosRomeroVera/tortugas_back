@@ -49,24 +49,43 @@ class FleetTimeline extends Widget
     {
         $tz = LocalTime::zone();
         $hours = config('tortugas.operating_hours');
-        $start = CarbonImmutable::parse("{$this->date} {$hours['start']}", $tz)->subHour();
-        $end = CarbonImmutable::parse("{$this->date} {$hours['end']}", $tz)->addHour();
-        $span = $start->diffInMinutes($end);
+        $dayStart = CarbonImmutable::parse($this->date, $tz)->startOfDay();
+        $dayEnd = $dayStart->addDay();
 
         $assets = Asset::query()
             ->where('kind', AssetKind::from($this->kind))
             ->orderBy('name')
             ->get();
 
+        // Se consulta el día completo: lo programado fuera del horario operativo también debe verse.
         $allocations = Allocation::query()
             ->active()
             ->whereIn('asset_id', $assets->modelKeys())
-            ->overlapping($start->utc(), $end->utc())
+            ->overlapping($dayStart->utc(), $dayEnd->utc())
             ->with(['allocatable' => fn ($morph) => $morph->morphWith([
                 Departure::class => ['service'],
             ])])
-            ->get()
-            ->groupBy('asset_id');
+            ->get();
+
+        // Ventana base: horario operativo con una hora de margen. Se amplía (a horas completas,
+        // sin salir del día) si algo empieza antes o termina después.
+        $start = CarbonImmutable::parse("{$this->date} {$hours['start']}", $tz)->subHour();
+        $end = CarbonImmutable::parse("{$this->date} {$hours['end']}", $tz)->addHour();
+
+        foreach ($allocations as $a) {
+            $from = CarbonImmutable::instance($a->starts_at)->tz($tz)->max($dayStart);
+            $to = CarbonImmutable::instance($a->ends_at)->tz($tz)->min($dayEnd);
+
+            if ($from < $start) {
+                $start = $from->startOfHour();
+            }
+            if ($to > $end) {
+                $end = $to->equalTo($to->startOfHour()) ? $to : $to->startOfHour()->addHour();
+            }
+        }
+
+        $span = $start->diffInMinutes($end);
+        $allocations = $allocations->groupBy('asset_id');
 
         $now = CarbonImmutable::now($tz);
         $pct = fn (CarbonImmutable $t) => max(0, min(100, $start->diffInMinutes($t, false) / $span * 100));

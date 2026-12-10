@@ -1,7 +1,9 @@
 <?php
 
+use App\Actions\Maintenance\ScheduleMaintenance;
 use App\Enums\BookingStatus;
 use App\Enums\DepartureStatus;
+use App\Enums\MaintenanceType;
 use App\Filament\Resources\Bookings\Pages\CreateBooking;
 use App\Filament\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Resources\Departures\Pages\CreateDeparture;
@@ -195,4 +197,23 @@ it('la agenda muestra las salidas del día elegido', function () {
         ->set('date', $departure->starts_at->tz('America/Cancun')->toDateString())
         ->assertSee($departure->service->name)
         ->assertSee('Carey I');
+});
+
+it('la agenda amplía el horario para mostrar lo programado fuera de él', function () {
+    $van = Asset::where('name', 'Van 1')->first();
+    $date = CarbonImmutable::now('America/Cancun')->addDays(20)->toDateString();
+
+    app(ScheduleMaintenance::class)->handle(
+        $van,
+        MaintenanceType::cases()[0],
+        'Revisión nocturna',
+        CarbonImmutable::parse("{$date} 20:41", 'America/Cancun')->utc(),
+        CarbonImmutable::parse("{$date} 23:45", 'America/Cancun')->utc(),
+    );
+
+    Livewire::test(FleetTimeline::class)
+        ->set('kind', 'vehicle')
+        ->set('date', $date)
+        ->assertSee('Revisión nocturna')
+        ->assertSee('20:41–23:45');
 });

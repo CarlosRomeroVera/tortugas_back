@@ -3,7 +3,7 @@
 Documento vivo: estado por fase, perfiles y permisos, y una bitácora que se llena cada día que hay avance.
 Plan de referencia: propuesta "Tortugas Ops en Laravel + Filament" (sección *05 · Plan*).
 
-**Última actualización:** 2026-11-29 · rama `main` · 90 pruebas pasando
+**Última actualización:** 2026-12-09 · rama `mejoras-panel-reservas` · 91 pruebas pasando
 
 ---
 
@@ -106,6 +106,10 @@ Contraseña de los usuarios de prueba: `password`.
 ## 4. Bitácora
 
 Una entrada por día con avance, la más reciente arriba. Formato: qué se hizo, decisiones tomadas y qué sigue.
+
+### 2026-12-09
+- Agenda de la flota (escritorio): lo programado fuera del horario operativo (08:00–18:00 ± 1 h) no aparecía; por ejemplo, un mantenimiento de 20:41 a 23:45. Ahora la agenda consulta el día completo y amplía la escala a horas completas cuando algo empieza antes o termina después. Los días normales se ven igual.
+- Nueva prueba de la agenda con un mantenimiento nocturno. 91 pruebas del backend pasando.
 
 ### 2026-11-29
 - Reservas: al registrar un pago ahora se refrescan el panel "Cobro" y la tabla de pagos sin recargar la página.
